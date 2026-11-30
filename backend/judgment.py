@@ -112,6 +112,7 @@ class JudgmentCacheManager:
         self.on_cache_ready = on_cache_ready
         self.suggestion_count: int = 4
         self.detail_words: int = 6
+        self.tts_enabled: bool = False
 
         self._rolling_cache: deque[SuggestionBundle] = deque(maxlen=30)
         self._latest_bundle: Optional[SuggestionBundle] = None
@@ -122,9 +123,15 @@ class JudgmentCacheManager:
         self._last_detail_generated: int = 0
 
     async def update_settings(
-        self, count: Optional[int] = None, detail_words: Optional[int] = None, current_context: str = ""
+        self,
+        count: Optional[int] = None,
+        detail_words: Optional[int] = None,
+        tts_enabled: Optional[bool] = None,
+        current_context: str = "",
     ) -> None:
-        """Update the user's desired suggestion count (1..10) and detail words (1..12) and refresh cache."""
+        """Update the user's desired suggestion count (1..10), detail words (1..12), and TTS toggle."""
+        if tts_enabled is not None:
+            self.tts_enabled = bool(tts_enabled)
         changed = False
         if count is not None:
             new_count = max(1, min(10, int(count)))

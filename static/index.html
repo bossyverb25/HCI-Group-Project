@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Invisible Interpreter</title>
-  <link rel="stylesheet" href="static/style.css?v=10" />
+  <link rel="stylesheet" href="static/style.css?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -15,6 +15,7 @@
       </div>
 
       <div class="status-cluster">
+        <button id="btn-help-header" class="help-icon-btn" type="button" aria-label="How to use" title="How to use">?</button>
         <div id="connection-badge" class="cache-badge">
           <span id="connection-state">Disconnected</span>
         </div>
@@ -106,6 +107,16 @@
                 <option value="filipino">Filipino</option>
               </select>
             </div>
+
+            <div class="slider-row">
+              <label for="tts-toggle-btn" class="slider-label">
+                Audio Whisper:
+              </label>
+              <button id="tts-toggle-btn" class="tts-toggle-btn off" type="button" aria-pressed="false">
+                <span id="tts-toggle-icon" aria-hidden="true">🔇</span>
+                <span id="tts-toggle-text">Off (Tap bubble to hear)</span>
+              </button>
+            </div>
           </section>
 
           <!-- Single Long Bar Settings Button -->
@@ -114,10 +125,15 @@
             <span id="settings-chevron" class="settings-chevron" aria-hidden="true">⌄</span>
           </button>
 
-          <!-- Primary Action Button: I'm Stuck (or Turn Mic On when paused after suggestions) -->
-          <button id="btn-primary-action" class="primary-action-btn" type="button">
-            <span id="primary-action-text">I'm Stuck</span>
-          </button>
+          <!-- Primary Action Row: Speaker TTS Toggle on the left + I'm Stuck Button -->
+          <div class="primary-action-row">
+            <button id="btn-tts-quick" class="tts-action-btn off" type="button" aria-pressed="false" aria-label="Toggle Audio Whisper (TTS)" title="Toggle Audio Whisper (TTS)">
+              <span id="tts-quick-icon" aria-hidden="true">🔇</span>
+            </button>
+            <button id="btn-primary-action" class="primary-action-btn" type="button">
+              <span id="primary-action-text">I'm Stuck</span>
+            </button>
+          </div>
         </footer>
       </div>
 
@@ -139,11 +155,35 @@
             <span class="overlay-mic-icon" aria-hidden="true">🎙️</span>
             <span>Turn On Microphone</span>
           </button>
+
+          <button id="btn-help-overlay" class="overlay-help-btn" type="button">
+            <span>?</span>
+            <span>How to use</span>
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="static/app.js?v=8"></script>
+  <!-- Help Popup Overlay -->
+  <div id="help-modal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="help-modal-card">
+      <div class="help-modal-header">
+        <h2 id="help-modal-title">How to use</h2>
+        <button id="btn-close-help" class="help-close-btn" type="button" aria-label="Close help">&times;</button>
+      </div>
+      <p class="help-intro">
+        <strong>Invisible Interpreter</strong> helps you complete sentences in real-time conversations by suggesting natural next phrases whenever you get stuck.
+      </p>
+      <ol class="help-steps">
+        <li><strong>Turn on the microphone</strong> and speak naturally — it listens quietly in the background.</li>
+        <li><strong>Press "I'm Stuck"</strong> (or <strong>Spacebar</strong>) whenever you need help finishing a sentence.</li>
+        <li><strong>Audio Whisper (TTS):</strong> Tap any suggestion bubble to hear it in your headphones, or turn on <strong>Audio Whisper</strong> (🔊) to automatically hear the top suggestion.</li>
+        <li><strong>Pause</strong> anytime with the Pause button or the top-right mic pill, and adjust count or length in <strong>Settings</strong>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="static/app.js?v=10"></script>
 </body>
 </html>

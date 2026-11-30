@@ -148,10 +148,25 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 elif msg_type == "update_settings":
                     count = data.get("count")
                     detail_words = data.get("detail_words")
+                    tts_enabled = data.get("tts_enabled")
                     await judgment.update_settings(
                         count=count,
                         detail_words=detail_words,
+                        tts_enabled=tts_enabled,
                         current_context=audio_session.state.full_text,
+                    )
+
+                elif msg_type == "tts_spoken":
+                    spoken_text = data.get("text", "")
+                    source = data.get("source", "auto")
+                    hci_logger.log_event(
+                        session_id=judgment.session_id,
+                        event_type=f"tts_spoken_{source}",
+                        num_suggestions=judgment.suggestion_count,
+                        detail_words=judgment.detail_words,
+                        context_snippet=audio_session.state.last_snippet,
+                        suggestions_shown=[spoken_text] if spoken_text else [],
+                        provider="web-speech-tts",
                     )
 
                 elif msg_type == "listening_toggled":
