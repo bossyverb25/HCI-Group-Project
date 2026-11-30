@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Invisible Interpreter</title>
-  <link rel="stylesheet" href="static/style.css?v=15" />
+  <link rel="stylesheet" href="static/style.css?v=19" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Top Bar: Thin Header & Clickable Mic Status Pill -->
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-title">Invisible Interpreter</span>
+        <span id="ui-brand-title" class="brand-title">Invisible Interpreter</span>
       </div>
 
       <div class="status-cluster">
@@ -33,7 +33,7 @@
         <main class="stage">
           <!-- Live Context -->
           <section class="context-card" aria-label="Live spoken context">
-            <span class="section-tag">LIVE CONTEXT</span>
+            <span id="ui-live-context-tag" class="section-tag">LIVE CONTEXT</span>
             <p id="context-snippet" class="context-text placeholder">
               Listening for conversation...
             </p>
@@ -43,7 +43,7 @@
           <section class="suggestions-stage" aria-live="assertive">
             <!-- Idle state when user hasn't asked for help yet -->
             <div id="calm-idle-box" class="calm-idle-box">
-              <p class="calm-desc">
+              <p id="ui-calm-desc" class="calm-desc">
                 Press <strong>I'm Stuck</strong> whenever you need a hint. <span class="desktop-only">(Spacebar)</span>
               </p>
             </div>
@@ -62,14 +62,14 @@
               <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
               <line x1="12" x2="12" y1="19" y2="22"/>
             </svg>
-            <span>Pause microphone</span>
+            <span id="ui-pause-mic-text">Pause microphone</span>
           </button>
 
-          <!-- Collapsible Settings Menu with Sliders & Language (collapsed by default) -->
+          <!-- Collapsible Settings Menu with Sliders & Language Button (collapsed by default) -->
           <section id="settings-menu" class="settings-menu collapsed" aria-label="Suggestion settings">
             <div class="slider-row">
               <label for="suggestion-count-slider" class="slider-label">
-                Suggestions: <strong id="suggestion-count-value">4</strong>
+                <span id="ui-suggestions-label">Suggestions:</span> <strong id="suggestion-count-value">4</strong>
               </label>
               <input
                 type="range"
@@ -83,7 +83,7 @@
 
             <div class="slider-row">
               <label for="detail-slider" class="slider-label">
-                Detail: <strong id="detail-value">6</strong> words
+                <span id="ui-detail-label">Detail:</span> <strong id="detail-value">6</strong> <span id="ui-words-unit">words</span>
               </label>
               <input
                 type="range"
@@ -96,20 +96,17 @@
             </div>
 
             <div class="slider-row">
-              <label for="settings-language-select" class="slider-label">
-                Language:
+              <label for="btn-lang-settings" id="ui-language-label" class="slider-label">
+                Languages:
               </label>
-              <select id="settings-language-select" class="language-select" aria-label="Language">
-                <option value="english" selected>English</option>
-                <option value="german">German</option>
-                <option value="spanish">Spanish</option>
-                <option value="czech">Czech</option>
-                <option value="filipino">Filipino</option>
-              </select>
+              <button id="btn-lang-settings" class="lang-open-btn" type="button">
+                <span aria-hidden="true">🌐</span>
+                <span id="settings-lang-summary">English / English</span>
+              </button>
             </div>
 
             <div class="slider-row">
-              <label for="tts-toggle-btn" class="slider-label">
+              <label for="tts-toggle-btn" id="ui-tts-label" class="slider-label">
                 Audio Whisper:
               </label>
               <button id="tts-toggle-btn" class="tts-toggle-btn off" type="button" aria-pressed="false">
@@ -117,15 +114,39 @@
                 <span id="tts-toggle-text">Off (Tap bubble to hear)</span>
               </button>
             </div>
+
+            <div class="slider-row">
+              <label for="auto-toggle-btn" id="ui-auto-label" class="slider-label">
+                Auto Detect:
+              </label>
+              <button id="auto-toggle-btn" class="tts-toggle-btn off" type="button" aria-pressed="false">
+                <span id="auto-toggle-text">Manual ("I'm Stuck" / Voice)</span>
+              </button>
+            </div>
+
+            <div class="slider-row">
+              <label for="hesitation-slider" class="slider-label">
+                <span id="ui-hesitation-label">Pause Delay:</span> <strong id="hesitation-value">2.0</strong>s
+              </label>
+              <input
+                type="range"
+                id="hesitation-slider"
+                class="suggestion-slider"
+                min="1.0"
+                max="4.5"
+                step="0.5"
+                value="2.0"
+              />
+            </div>
           </section>
 
           <!-- Single Long Bar Settings Button -->
           <button id="btn-settings" class="settings-bar-btn" type="button" aria-expanded="false">
-            <span>Settings</span>
+            <span id="ui-settings-btn-text">Settings</span>
             <span id="settings-chevron" class="settings-chevron" aria-hidden="true">⌄</span>
           </button>
 
-          <!-- Primary Action Row: Speaker TTS Toggle on the left + I'm Stuck Button -->
+          <!-- Primary Action Row: Speaker TTS Toggle (Left) + I'm Stuck Button (Center, always visible) + Auto Toggle (Right) -->
           <div class="primary-action-row">
             <button id="btn-tts-quick" class="tts-action-btn off" type="button" aria-pressed="false" aria-label="Toggle Audio Whisper (TTS)" title="Toggle Audio Whisper (TTS)">
               <span id="tts-quick-icon" aria-hidden="true">🔇</span>
@@ -133,32 +154,103 @@
             <button id="btn-primary-action" class="primary-action-btn" type="button">
               <span id="primary-action-text">I'm Stuck</span>
             </button>
+            <button id="btn-auto-quick" class="auto-action-btn off" type="button" aria-pressed="false" aria-label="Toggle Auto Hesitation Detection" title="Toggle Auto Hesitation Detection">
+              <span id="auto-quick-label">AUTO</span>
+            </button>
           </div>
         </footer>
       </div>
 
-      <!-- Initial Blur Overlay: Language Selector + Big Turn On Microphone Button -->
+      <!-- Initial Blur Overlay: Language Button + Big Turn On Microphone Button + Help Button -->
       <div id="mic-overlay" class="mic-overlay">
         <div class="overlay-stack">
-          <div class="overlay-lang-wrap">
-            <span class="overlay-lang-label">Language</span>
-            <select id="overlay-language-select" class="overlay-language-select" aria-label="Select language">
-              <option value="english" selected>English</option>
-              <option value="german">German</option>
-              <option value="spanish">Spanish</option>
-              <option value="czech">Czech</option>
-              <option value="filipino">Filipino</option>
-            </select>
-          </div>
+          <button id="btn-lang-overlay" class="overlay-lang-btn" type="button">
+            <span aria-hidden="true">🌐</span>
+            <span id="overlay-lang-summary">Languages: English</span>
+          </button>
 
           <button id="btn-overlay-mic" class="overlay-mic-btn" type="button">
             <span class="overlay-mic-icon" aria-hidden="true">🎙️</span>
-            <span>Turn On Microphone</span>
+            <span id="ui-overlay-mic-text">Turn On Microphone</span>
           </button>
 
           <button id="btn-help-overlay" class="overlay-help-btn" type="button">
             <span>?</span>
-            <span>How to use</span>
+            <span id="ui-overlay-help-text">How to use</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Language Selection Popup Overlay (Separate Interpreter Language & UI Language) -->
+  <div id="lang-modal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="lang-modal-title">
+    <div class="help-modal-card lang-modal-card">
+      <div class="help-modal-header">
+        <h2 id="lang-modal-title">Language Settings</h2>
+        <button id="btn-close-lang" class="help-close-btn" type="button" aria-label="Close language settings">&times;</button>
+      </div>
+
+      <div class="lang-section">
+        <div class="lang-section-title" id="ui-interp-lang-title">Interpreter Language (Speech &amp; Suggestions)</div>
+        <div class="lang-options-list" id="interp-lang-grid">
+          <button type="button" class="lang-option-btn selected" data-lang="english">
+            <svg class="lang-flag-svg" viewBox="0 0 60 36" aria-hidden="true">
+              <rect width="60" height="36" rx="4" fill="#012169"/>
+              <path d="M0,0 L60,36 M60,0 L0,36" stroke="#FFFFFF" stroke-width="6"/>
+              <path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" stroke-width="3.5"/>
+              <path d="M30,0 V36 M0,18 H60" stroke="#FFFFFF" stroke-width="10"/>
+              <path d="M30,0 V36 M0,18 H60" stroke="#C8102E" stroke-width="6"/>
+            </svg>
+            <span class="lang-option-name">English</span>
+          </button>
+          <button type="button" class="lang-option-btn" data-lang="german">
+            <svg class="lang-flag-svg" viewBox="0 0 60 36" aria-hidden="true">
+              <rect width="60" height="12" y="0" fill="#000000"/>
+              <rect width="60" height="12" y="12" fill="#DD0000"/>
+              <rect width="60" height="12" y="24" fill="#FFCE00"/>
+            </svg>
+            <span class="lang-option-name">Deutsch (German)</span>
+          </button>
+          <button type="button" class="lang-option-btn" data-lang="spanish">
+            <svg class="lang-flag-svg" viewBox="0 0 60 36" aria-hidden="true">
+              <rect width="60" height="9" y="0" fill="#AA151B"/>
+              <rect width="60" height="18" y="9" fill="#F1BF00"/>
+              <rect width="60" height="9" y="27" fill="#AA151B"/>
+            </svg>
+            <span class="lang-option-name">Español (Spanish)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lang-section">
+        <div class="lang-section-title" id="ui-interface-lang-title">Interface Language (Buttons &amp; Menus)</div>
+        <div class="lang-options-list" id="ui-lang-grid">
+          <button type="button" class="lang-option-btn selected" data-lang="english">
+            <svg class="lang-flag-svg" viewBox="0 0 60 36" aria-hidden="true">
+              <rect width="60" height="36" rx="4" fill="#012169"/>
+              <path d="M0,0 L60,36 M60,0 L0,36" stroke="#FFFFFF" stroke-width="6"/>
+              <path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" stroke-width="3.5"/>
+              <path d="M30,0 V36 M0,18 H60" stroke="#FFFFFF" stroke-width="10"/>
+              <path d="M30,0 V36 M0,18 H60" stroke="#C8102E" stroke-width="6"/>
+            </svg>
+            <span class="lang-option-name">English</span>
+          </button>
+          <button type="button" class="lang-option-btn" data-lang="german">
+            <svg class="lang-flag-svg" viewBox="0 0 60 36" aria-hidden="true">
+              <rect width="60" height="12" y="0" fill="#000000"/>
+              <rect width="60" height="12" y="12" fill="#DD0000"/>
+              <rect width="60" height="12" y="24" fill="#FFCE00"/>
+            </svg>
+            <span class="lang-option-name">Deutsch (German)</span>
+          </button>
+          <button type="button" class="lang-option-btn" data-lang="spanish">
+            <svg class="lang-flag-svg" viewBox="0 0 60 36" aria-hidden="true">
+              <rect width="60" height="9" y="0" fill="#AA151B"/>
+              <rect width="60" height="18" y="9" fill="#F1BF00"/>
+              <rect width="60" height="9" y="27" fill="#AA151B"/>
+            </svg>
+            <span class="lang-option-name">Español (Spanish)</span>
           </button>
         </div>
       </div>
@@ -172,10 +264,10 @@
         <h2 id="help-modal-title">How to use</h2>
         <button id="btn-close-help" class="help-close-btn" type="button" aria-label="Close help">&times;</button>
       </div>
-      <p class="help-intro">
+      <p id="ui-help-intro" class="help-intro">
         <strong>Invisible Interpreter</strong> helps you complete sentences in real-time conversations by suggesting natural next phrases whenever you get stuck.
       </p>
-      <ol class="help-steps">
+      <ol id="ui-help-steps" class="help-steps">
         <li><strong>Turn on the microphone</strong> and speak naturally — it listens quietly in the background.</li>
         <li><strong>Press "I'm Stuck"</strong> (or <strong>Spacebar</strong>) whenever you need help finishing a sentence.</li>
         <li><strong>Audio Whisper (TTS):</strong> Tap any suggestion bubble to hear it in your headphones, or turn on <strong>Audio Whisper</strong> (🔊) to automatically hear the top suggestion.</li>
@@ -184,6 +276,6 @@
     </div>
   </div>
 
-  <script src="static/app.js?v=10"></script>
+  <script src="static/app.js?v=15"></script>
 </body>
 </html>
