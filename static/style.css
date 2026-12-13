@@ -392,6 +392,46 @@ body {
   border-color: var(--accent-lavender);
 }
 
+.overlay-secondary-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.context-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.reset-btn:hover {
+  color: var(--text-main);
+  border-color: var(--accent-lavender);
+  background: var(--bg-btn);
+}
+
+.reset-btn:active {
+  transform: scale(0.95);
+}
+
 /* Help Popup Modal */
 .help-modal {
   position: fixed;
@@ -930,18 +970,61 @@ body {
     gap: 0.45rem;
   }
 
+  .top-bar {
+    padding: 0.38rem 0.55rem;
+    gap: 0.3rem;
+  }
+
+  .brand {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand-title {
+    font-size: 0.84rem;
+    letter-spacing: -0.025em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-cluster {
+    gap: 0.28rem;
+  }
+
+  .help-icon-btn {
+    width: 21px;
+    height: 21px;
+    font-size: 0.72rem;
+  }
+
+  .cache-badge {
+    font-size: 0.66rem;
+    padding: 0.18rem 0.42rem;
+  }
+
+  .listening-pill {
+    font-size: 0.68rem;
+    padding: 0.2rem 0.5rem;
+    gap: 0.3rem;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+  }
+
   .desktop-only {
     display: none;
   }
 
   .suggestion-bubble-primary {
     font-size: 1.38rem;
-    padding: 0.9rem 1.05rem;
+    padding: 0.9rem 2.2rem 0.9rem 1.05rem;
   }
 
   .suggestion-bubble-alt {
     font-size: 1.02rem;
-    padding: 0.65rem 0.95rem;
+    padding: 0.65rem 2rem 0.65rem 0.95rem;
   }
 
   .overlay-mic-btn {

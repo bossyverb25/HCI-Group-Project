@@ -1,20 +1,17 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter (Prototype v1) — Ubuntu Lab Machine Setup & Runner
+# Invisible Interpreter — Ubuntu Lab Machine Setup & Runner
 # ==============================================================================
-# Run this script directly from inside the cloned GitHub repository:
-#   bash setup_ubuntu.sh
-#
-# It works both on personal Ubuntu machines (with sudo) AND on restricted
-# university Ubuntu lab computers (without sudo, installing Ollama to ~/.local).
+# Run from the repository root:
+#   bash scripts/setup_ubuntu.sh
 # ==============================================================================
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
-OLLAMA_MODEL="${OLLAMA_MODEL:-llama3.2:3b}"
+OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:7b}"
 export PATH="$HOME/.local/bin:$PATH"
 
 echo "=== [1/4] Checking Python 3 environment ==="
@@ -42,7 +39,6 @@ echo ""
 echo "=== [2/4] Checking Ollama installation ==="
 if ! command -v ollama &>/dev/null; then
     echo "Ollama not found. Installing Ollama..."
-    # If user has sudo access, use standard installer; otherwise install binary into ~/.local (for lab PCs)
     if sudo -n true 2>/dev/null; then
         curl -fsSL https://ollama.com/install.sh | sh
     else
@@ -73,5 +69,5 @@ echo "Ensuring model '$OLLAMA_MODEL' is downloaded..."
 ollama pull "$OLLAMA_MODEL"
 
 echo ""
-echo "=== [4/4] Launching The Invisible Interpreter on http://localhost:8000 ==="
+echo "=== [4/4] Launching Invisible Interpreter on http://localhost:8000 ==="
 python3 app.py

@@ -16,14 +16,17 @@ Also provides:
 from __future__ import annotations
 
 import asyncio
+import io
 import logging
 import os
 import re
 import time
+import wave
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Callable, Awaitable, Optional
 
+import httpx
 import numpy as np
 from faster_whisper import WhisperModel
 
@@ -114,16 +117,61 @@ class TranscriptState:
 
 
 class FasterWhisperEngine:
-    """Singleton wrapper around multilingual Faster-Whisper so the model loads once."""
+    """
+    Singleton STT engine that automatically uses a local `whisper.cpp` Vulkan GPU server
+    (`http://127.0.0.1:8080/inference`, e.g. large-v3-turbo on AMD RX 9070 XT) when running,
+    and falls back seamlessly to local `faster-whisper` (`base`) if whisper-server is offline.
+    """
 
     def __init__(self) -> None:
+        self.whispercpp_url = os.getenv("WHISPERCPP_URL", "http://127.0.0.1:8080").rstrip("/")
         self.model_size = os.getenv("WHISPER_MODEL_SIZE", "base")
         self.device = os.getenv("WHISPER_DEVICE", "auto")
         self.compute_type = os.getenv("WHISPER_COMPUTE_TYPE", "int8")
         self._model: Optional[WhisperModel] = None
         self._lock = asyncio.Lock()
+        self._http = httpx.AsyncClient(timeout=10.0)
+        self._whispercpp_available: Optional[bool] = None
+        self._last_whispercpp_check: float = 0.0
 
-    async def ensure_loaded(self) -> WhisperModel:
+    async def close(self) -> None:
+        await self._http.aclose()
+
+    async def check_whispercpp(self) -> bool:
+        """Check whether local whisper.cpp server is running on port 8080."""
+        now = time.time()
+        if self._whispercpp_available is not None and (now - self._last_whispercpp_check) < 10.0:
+            return self._whispercpp_available
+
+        self._last_whispercpp_check = now
+        try:
+            resp = await self._http.get(f"{self.whispercpp_url}/", timeout=0.6)
+            if resp.status_code < 500:
+                if not self._whispercpp_available:
+                    logger.info("Connected to local whisper.cpp Vulkan GPU server at %s", self.whispercpp_url)
+                self._whispercpp_available = True
+                return True
+        except Exception:
+            pass
+        self._whispercpp_available = False
+        return False
+
+    @staticmethod
+    def _float32_to_wav_bytes(audio_float32: np.ndarray) -> bytes:
+        """Encode 16kHz float32 numpy audio into an in-memory 16-bit PCM WAV buffer."""
+        pcm16 = np.clip(audio_float32 * 32767.0, -32768, 32767).astype(np.int16)
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(SAMPLE_RATE)
+            wf.writeframes(pcm16.tobytes())
+        return buf.getvalue()
+
+    async def ensure_loaded(self) -> Optional[WhisperModel]:
+        # If whisper.cpp server is running, skip loading CPU faster-whisper
+        if await self.check_whispercpp():
+            return None
         if self._model is not None:
             return self._model
         async with self._lock:
@@ -151,11 +199,47 @@ class FasterWhisperEngine:
         self, audio_float32: np.ndarray, language_key: str = "english"
     ) -> tuple[str, float]:
         """
-        Transcribe a 16kHz float32 numpy array using Faster-Whisper in the specified language.
-        Returns (transcribed_text, avg_confidence).
+        Transcribe a 16kHz float32 numpy array using whisper.cpp Vulkan server (if running)
+        or Faster-Whisper (fallback). Returns (transcribed_text, avg_confidence).
         """
-        model = await self.ensure_loaded()
         whisper_lang = WHISPER_LANG_CODES.get(language_key.lower(), "en")
+
+        # 1. Try local whisper.cpp GPU server first
+        if await self.check_whispercpp():
+            try:
+                wav_bytes = self._float32_to_wav_bytes(audio_float32)
+                files = {"file": ("audio.wav", wav_bytes, "audio/wav")}
+                data = {
+                    "language": whisper_lang,
+                    "temperature": "0.0",
+                    "response_format": "verbose_json",
+                }
+                resp = await self._http.post(
+                    f"{self.whispercpp_url}/inference",
+                    files=files,
+                    data=data,
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+                text = str(payload.get("text", "")).strip()
+                # Clean Whisper bracketed non-speech tags like [BLANK_AUDIO], (music), etc.
+                text = re.sub(r"\[[^\]]*\]|\([^)]*\)", "", text).strip()
+                segments = payload.get("segments", [])
+                probs = []
+                for seg in segments:
+                    avg_logprob = seg.get("avg_logprob")
+                    if avg_logprob is not None:
+                        probs.append(float(np.clip(np.exp(avg_logprob), 0.1, 0.99)))
+                confidence = float(np.mean(probs)) if probs else 0.90
+                return text, round(confidence, 2)
+            except Exception as exc:
+                logger.warning("whisper.cpp request failed (%s); falling back to faster-whisper.", exc)
+                self._whispercpp_available = False
+
+        # 2. Fallback: local Faster-Whisper
+        model = await self.ensure_loaded()
+        if model is None:
+            return "", 0.0
         loop = asyncio.get_running_loop()
 
         def _run_whisper() -> tuple[str, float]:

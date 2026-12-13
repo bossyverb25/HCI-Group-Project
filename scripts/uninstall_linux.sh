@@ -1,25 +1,20 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter — Linux (Ubuntu & Fedora) Uninstaller & Cleanup
+# Invisible Interpreter — Linux (Ubuntu & Fedora) Uninstaller & Cleanup
 # ==============================================================================
-# Run from inside the repository:
-#   bash uninstall_linux.sh
-#
-# Removes:
-#   1. Downloaded Ollama models (llama3.2:3b, llama3.2:1b)
-#   2. Cached Faster-Whisper model weights (~/.cache/huggingface/hub/models--Systran--faster-whisper*)
-#   3. Local Python virtual environment (.venv)
-#   4. (Optional prompt) Uninstalls Ollama binary/service and ~/.ollama directory
+# Run from the repository root:
+#   bash scripts/uninstall_linux.sh
 # ==============================================================================
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 export PATH="$HOME/.local/bin:$PATH"
 
-echo "=== [1/4] Removing downloaded Ollama models (llama3.2:3b, llama3.2:1b) ==="
+echo "=== [1/4] Removing downloaded Ollama models (qwen2.5:7b, llama3.2:3b, llama3.2:1b) ==="
 if command -v ollama &>/dev/null; then
+    ollama rm qwen2.5:7b 2>/dev/null || true
     ollama rm llama3.2:3b 2>/dev/null || true
     ollama rm llama3.2:1b 2>/dev/null || true
 fi
@@ -33,10 +28,14 @@ if [ -d "$HF_CACHE" ]; then
 fi
 
 echo ""
-echo "=== [3/4] Removing Python virtual environment (.venv) ==="
+echo "=== [3/4] Removing Python virtual environment (.venv) and whispercpp ==="
 if [ -d ".venv" ]; then
     rm -rf .venv
     echo "Removed .venv"
+fi
+if [ -d "whispercpp" ]; then
+    rm -rf whispercpp
+    echo "Removed whispercpp"
 fi
 
 echo ""

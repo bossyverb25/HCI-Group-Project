@@ -20,6 +20,15 @@
   const blurTarget = document.getElementById("blur-target");
   const micOverlay = document.getElementById("mic-overlay");
   const btnOverlayMic = document.getElementById("btn-overlay-mic");
+  const btnSettingsOverlay = document.getElementById("btn-settings-overlay");
+  const settingsModal = document.getElementById("settings-modal");
+  const settingsModalBody = document.getElementById("settings-modal-body");
+  const settingsModalTitle = document.getElementById("settings-modal-title");
+  const btnCloseSettingsModal = document.getElementById("btn-close-settings-modal");
+  const btnReset = document.getElementById("btn-reset");
+  const uiResetText = document.getElementById("ui-reset-text");
+  const uiOverlaySettingsText = document.getElementById("ui-overlay-settings-text");
+  const bottomControls = document.querySelector(".bottom-controls");
   const btnHelpHeader = document.getElementById("btn-help-header");
   const btnHelpOverlay = document.getElementById("btn-help-overlay");
   const helpModal = document.getElementById("help-modal");
@@ -141,6 +150,7 @@
       autoOff: "Manual (Button + \"Interpreter\")",
       hesitationLabel: "Pause Delay:",
       settings: "Settings",
+      reset: "Reset",
       imStuck: "I'm Stuck",
       turnMicOn: "Turn Mic On",
       turnOnMicrophone: "Turn On Microphone",
@@ -178,6 +188,7 @@
       autoOff: "Manuell (Taste + „Interpreter“)",
       hesitationLabel: "Pausen-Verzögerung:",
       settings: "Einstellungen",
+      reset: "Zurücksetzen",
       imStuck: "Ich hänge fest",
       turnMicOn: "Mikrofon einschalten",
       turnOnMicrophone: "Mikrofon einschalten",
@@ -215,6 +226,7 @@
       autoOff: "Manual (Botón + «Interpreter»)",
       hesitationLabel: "Pausa de duda:",
       settings: "Ajustes",
+      reset: "Reiniciar",
       imStuck: "Me atasqué",
       turnMicOn: "Activar micrófono",
       turnOnMicrophone: "Activar micrófono",
@@ -390,6 +402,9 @@
     if (uiAutoLabel) uiAutoLabel.textContent = tr.autoLabel;
     if (uiHesitationLabel) uiHesitationLabel.textContent = tr.hesitationLabel;
     if (uiSettingsBtnText) uiSettingsBtnText.textContent = tr.settings;
+    if (uiOverlaySettingsText) uiOverlaySettingsText.textContent = tr.settings;
+    if (settingsModalTitle) settingsModalTitle.textContent = tr.settings;
+    if (uiResetText) uiResetText.textContent = tr.reset || "Reset";
     if (uiOverlayMicText) uiOverlayMicText.textContent = tr.turnOnMicrophone;
     if (uiOverlayHelpText) uiOverlayHelpText.textContent = tr.howToUse;
     if (langModalTitle) langModalTitle.textContent = tr.langModalTitle;
@@ -734,7 +749,105 @@
     }
   }
 
+  function saveSettings() {
+    try {
+      localStorage.setItem(
+        "invisible_interpreter_settings",
+        JSON.stringify({
+          suggestionCount,
+          detailWords,
+          interpreterLanguage,
+          uiLanguage,
+          ttsEnabled,
+          autoMode,
+          hesitationSeconds,
+        })
+      );
+    } catch (_) {}
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem("invisible_interpreter_settings");
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (typeof saved.suggestionCount === "number") {
+        suggestionCount = Math.max(1, Math.min(10, saved.suggestionCount));
+        countSliderEl.value = String(suggestionCount);
+        countValEl.textContent = String(suggestionCount);
+      }
+      if (typeof saved.detailWords === "number") {
+        detailWords = Math.max(1, Math.min(12, saved.detailWords));
+        detailSliderEl.value = String(detailWords);
+        detailValEl.textContent = String(detailWords);
+      }
+      if (saved.interpreterLanguage && LANG_DISPLAY_NAMES[saved.interpreterLanguage]) {
+        interpreterLanguage = saved.interpreterLanguage;
+        if (interpLangGrid) {
+          interpLangGrid.querySelectorAll(".lang-option-btn").forEach((b) => {
+            b.classList.toggle("selected", b.getAttribute("data-lang") === interpreterLanguage);
+          });
+        }
+      }
+      if (saved.uiLanguage && UI_TRANSLATIONS[saved.uiLanguage]) {
+        uiLanguage = saved.uiLanguage;
+        if (uiLangGrid) {
+          uiLangGrid.querySelectorAll(".lang-option-btn").forEach((b) => {
+            b.classList.toggle("selected", b.getAttribute("data-lang") === uiLanguage);
+          });
+        }
+      }
+      if (typeof saved.ttsEnabled === "boolean") {
+        ttsEnabled = saved.ttsEnabled;
+      }
+      if (typeof saved.autoMode === "boolean") {
+        autoMode = saved.autoMode;
+      }
+      if (typeof saved.hesitationSeconds === "number") {
+        hesitationSeconds = Math.max(1.0, Math.min(4.5, saved.hesitationSeconds));
+        if (hesitationSliderEl) hesitationSliderEl.value = String(hesitationSeconds);
+        if (hesitationValEl) hesitationValEl.textContent = hesitationSeconds.toFixed(1);
+      }
+    } catch (_) {}
+  }
+
+  function resetSession() {
+    latestTranscript = "";
+    contextSnippetEl.classList.add("placeholder");
+    contextSnippetEl.textContent = t().listeningPlaceholder;
+    suggestionsList.classList.add("hidden");
+    suggestionsList.innerHTML = "";
+    calmIdleBox.classList.remove("hidden");
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      clearSpeakingHighlights();
+      releaseTtsMicGate();
+    }
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "clear_context" }));
+    }
+  }
+
+  function openSettingsModal() {
+    if (!settingsModal || !settingsModalBody) return;
+    settingsMenu.classList.remove("collapsed");
+    settingsModalBody.appendChild(settingsMenu);
+    settingsModal.classList.remove("hidden");
+  }
+
+  function closeSettingsModal() {
+    if (!settingsModal || settingsModal.classList.contains("hidden")) return;
+    settingsMenu.classList.add("collapsed");
+    if (bottomControls && btnSettings) {
+      bottomControls.insertBefore(settingsMenu, btnSettings);
+    }
+    btnSettings.classList.remove("open");
+    btnSettings.setAttribute("aria-expanded", "false");
+    settingsModal.classList.add("hidden");
+  }
+
   function pushSettingsUpdate() {
+    saveSettings();
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(
         JSON.stringify({
@@ -847,6 +960,7 @@
         uiLangGrid.querySelectorAll(".lang-option-btn").forEach((b) => {
           b.classList.toggle("selected", b.getAttribute("data-lang") === uiLanguage);
         });
+        saveSettings();
         applyUITranslations();
       });
     });
@@ -864,6 +978,15 @@
       showLatestSuggestions();
     }
   });
+
+  if (btnReset) btnReset.addEventListener("click", resetSession);
+  if (btnSettingsOverlay) btnSettingsOverlay.addEventListener("click", openSettingsModal);
+  if (btnCloseSettingsModal) btnCloseSettingsModal.addEventListener("click", closeSettingsModal);
+  if (settingsModal) {
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+  }
 
   // Help Modal open / close
   function openHelpModal() {
@@ -890,6 +1013,10 @@
         closeLangModal();
         return;
       }
+      if (settingsModal && !settingsModal.classList.contains("hidden")) {
+        closeSettingsModal();
+        return;
+      }
       if (helpModal && !helpModal.classList.contains("hidden")) {
         closeHelpModal();
         return;
@@ -910,6 +1037,7 @@
     }
   });
 
+  loadSettings();
   applyUITranslations();
   connectWebSocket();
 })();

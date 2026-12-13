@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter — Linux (Ubuntu & Fedora) Quick Start Script
+# Invisible Interpreter — Linux (Ubuntu & Fedora) Quick Start Script
 # ==============================================================================
-# Run from inside the repository:
-#   bash start_linux.sh
+# Run from the repository root:
+#   bash scripts/start_linux.sh
 # ==============================================================================
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 export PATH="$HOME/.local/bin:$PATH"
 
 if [ ! -d ".venv" ]; then
-    echo "Error: .venv not found. Please run setup_ubuntu.sh or setup_fedora.sh first."
+    echo "Error: .venv not found. Please run scripts/setup_ubuntu.sh or scripts/setup_fedora.sh first."
     exit 1
 fi
 
-# Ensure Ollama server is running in the background
 if command -v ollama &>/dev/null; then
     if ! curl -fsS http://127.0.0.1:11434/api/tags &>/dev/null; then
         echo "Starting Ollama background server..."
@@ -31,6 +30,6 @@ if command -v ollama &>/dev/null; then
     fi
 fi
 
-echo "Activating .venv and starting The Invisible Interpreter on http://localhost:8000 ..."
+echo "Activating .venv and starting Invisible Interpreter on http://localhost:8000 ..."
 source .venv/bin/activate
 python app.py

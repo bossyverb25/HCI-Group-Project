@@ -1,18 +1,18 @@
 ﻿# ==============================================================================
-# The Invisible Interpreter — Windows Quick Start Script (PowerShell)
+# Invisible Interpreter — Windows Quick Start Script (PowerShell)
 # ==============================================================================
-# Run in PowerShell:
-#   .\start_windows.ps1
+# Run in PowerShell from the repository root:
+#   .\scripts\start_windows.ps1
 # ==============================================================================
 
 $ErrorActionPreference = "Stop"
-Set-Location -Path $PSScriptRoot
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -Path $RepoRoot
 
 if (-not (Test-Path ".venv\Scripts\python.exe")) {
-    Write-Error ".venv not found. Please run .\setup_windows.ps1 (or setup_windows.bat) first."
+    Write-Error ".venv not found. Please run .\scripts\setup_windows.ps1 (or scripts\setup_windows.bat) first."
 }
 
-# Ensure Ollama server is running in the background
 $OllamaRunning = $false
 try {
     $resp = Invoke-WebRequest -Uri "http://127.0.0.1:11434/api/tags" -UseBasicParsing -TimeoutSec 1 -ErrorAction Stop
@@ -31,5 +31,5 @@ if (-not $OllamaRunning) {
     }
 }
 
-Write-Host "Starting The Invisible Interpreter on http://localhost:8000 ..." -ForegroundColor Green
+Write-Host "Starting Invisible Interpreter on http://localhost:8000 ..." -ForegroundColor Green
 & ".venv\Scripts\python.exe" app.py

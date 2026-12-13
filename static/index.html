@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Invisible Interpreter</title>
-  <link rel="stylesheet" href="static/style.css?v=19" />
+  <link rel="stylesheet" href="static/style.css?v=21" />
 </head>
 <body>
   <div class="app-shell">
@@ -33,7 +33,13 @@
         <main class="stage">
           <!-- Live Context -->
           <section class="context-card" aria-label="Live spoken context">
-            <span id="ui-live-context-tag" class="section-tag">LIVE CONTEXT</span>
+            <div class="context-header">
+              <span id="ui-live-context-tag" class="section-tag">LIVE CONTEXT</span>
+              <button id="btn-reset" class="reset-btn" type="button" title="Clear transcript and suggestions">
+                <span aria-hidden="true">↺</span>
+                <span id="ui-reset-text">Reset</span>
+              </button>
+            </div>
             <p id="context-snippet" class="context-text placeholder">
               Listening for conversation...
             </p>
@@ -174,12 +180,29 @@
             <span id="ui-overlay-mic-text">Turn On Microphone</span>
           </button>
 
-          <button id="btn-help-overlay" class="overlay-help-btn" type="button">
-            <span>?</span>
-            <span id="ui-overlay-help-text">How to use</span>
-          </button>
+          <div class="overlay-secondary-row">
+            <button id="btn-settings-overlay" class="overlay-help-btn" type="button">
+              <span aria-hidden="true">⚙️</span>
+              <span id="ui-overlay-settings-text">Settings</span>
+            </button>
+            <button id="btn-help-overlay" class="overlay-help-btn" type="button">
+              <span>?</span>
+              <span id="ui-overlay-help-text">How to use</span>
+            </button>
+          </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Settings Popup Modal (used when opening Settings from the initial blur overlay) -->
+  <div id="settings-modal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="help-modal-card">
+      <div class="help-modal-header">
+        <h2 id="settings-modal-title">Settings</h2>
+        <button id="btn-close-settings-modal" class="help-close-btn" type="button" aria-label="Close settings">&times;</button>
+      </div>
+      <div id="settings-modal-body"></div>
     </div>
   </div>
 
@@ -276,6 +299,6 @@
     </div>
   </div>
 
-  <script src="static/app.js?v=15"></script>
+  <script src="static/app.js?v=16"></script>
 </body>
 </html>

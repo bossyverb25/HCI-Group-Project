@@ -43,6 +43,7 @@ hci_logger = HCILogger()
 async def lifespan(app: FastAPI):
     asyncio.create_task(whisper_engine.ensure_loaded())
     yield
+    await whisper_engine.close()
     await suggestion_engine.close()
 
 

@@ -79,9 +79,9 @@ class SuggestionEngine:
 
     def __init__(self) -> None:
         self.ollama_url = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
-        self.ollama_model = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+        self.ollama_model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
         self._model_checked = False
-        self._client = httpx.AsyncClient(timeout=10.0)
+        self._client = httpx.AsyncClient(timeout=12.0)
 
     async def close(self) -> None:
         await self._client.aclose()
@@ -93,7 +93,7 @@ class SuggestionEngine:
             if resp.status_code == 200:
                 models = [m.get("name", "") for m in resp.json().get("models", [])]
                 if models and not self._model_checked:
-                    preferred = ["llama3.2:3b", "qwen2.5:3b", "llama3.1:8b", "llama3.2:1b"]
+                    preferred = ["qwen2.5:7b", "gemma2:9b", "llama3.1:8b", "qwen2.5:3b", "llama3.2:3b", "llama3.2:1b"]
                     chosen = next(
                         (m for p in preferred for m in models if p in m),
                         models[0],
