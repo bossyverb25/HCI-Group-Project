@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter — macOS Uninstaller & Cleanup
+# The Invisible Interpreter â€” macOS Uninstaller & Cleanup
 # ==============================================================================
 # Run from inside the repository:
 #   bash uninstall_mac.sh
@@ -14,7 +14,7 @@
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/Applications/Ollama.app/Contents/Resources:$HOME/Applications/Ollama.app/Contents/Resources:$PATH"
 
