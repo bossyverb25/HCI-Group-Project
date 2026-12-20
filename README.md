@@ -6,6 +6,12 @@ Invisible Interpreter listens quietly in the background during spoken conversati
 
 ---
 
+## Demo Video
+
+https://github.com/user-attachments/assets/3d3bc58f-c900-4193-921e-e81e969c1f0a
+
+---
+
 ## Key Features
 
 - **Real-Time Rolling Transcription:** Captures 16 kHz mono PCM audio in the browser via Web Audio (`AudioWorklet`) and streams it over WebSocket to a 30-second rolling buffer.
@@ -37,12 +43,6 @@ Invisible Interpreter listens quietly in the background during spoken conversati
 ## Requirements
 
 - **Browser:** Any modern desktop or mobile browser supporting the **Web Audio API** (`AudioWorklet`) and **Web Speech API** (e.g., Chrome, Edge, or Firefox) with microphone access enabled.
-
----
-
-## Demo Video
-
-https://github.com/user-attachments/assets/3d3bc58f-c900-4193-921e-e81e969c1f0a
 
 ---
 
