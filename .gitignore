@@ -3,3 +3,6 @@ __pycache__/
 backend/__pycache__/
 logs/
 docs/notes
+whispercpp/
+*.bin
+*.gguf

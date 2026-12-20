@@ -1,23 +1,22 @@
 ﻿# ==============================================================================
-# The Invisible Interpreter — Windows Uninstaller & Cleanup Script (PowerShell)
+# Invisible Interpreter — Windows Uninstaller & Cleanup Script (PowerShell)
 # ==============================================================================
-# Removes:
-#   1. Downloaded Ollama models (llama3.2:1b, llama3.2:3b) and ~/.ollama cache
-#   2. Cached Faster-Whisper model weights (~/.cache/huggingface/hub/models--Systran--faster-whisper*)
-#   3. Local Python virtual environment (.venv)
-#   4. (Optional prompt) Uninstalls the Ollama desktop application via winget
+# Run in PowerShell from the repository root:
+#   .\scripts\uninstall_windows.ps1
 # ==============================================================================
 
 $ErrorActionPreference = "Continue"
-Set-Location -Path $PSScriptRoot
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -Path $RepoRoot
 
-Write-Host "=== [1/4] Removing downloaded Ollama models (llama3.2:3b, llama3.2:1b) ===" -ForegroundColor Cyan
+Write-Host "=== [1/4] Removing downloaded Ollama models (qwen2.5:7b, llama3.2:3b, llama3.2:1b) ===" -ForegroundColor Cyan
 $OllamaExe = (Get-Command ollama -ErrorAction SilentlyContinue).Source
 if (-not $OllamaExe -and (Test-Path "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe")) {
     $OllamaExe = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
 }
 
 if ($OllamaExe) {
+    & $OllamaExe rm qwen2.5:7b 2>$null
     & $OllamaExe rm llama3.2:3b 2>$null
     & $OllamaExe rm llama3.2:1b 2>$null
 }
@@ -33,10 +32,15 @@ if (Test-Path $HfCache) {
 }
 
 Write-Host ""
-Write-Host "=== [3/4] Removing Python virtual environment (.venv) ===" -ForegroundColor Cyan
+Write-Host "=== [3/4] Removing Python virtual environment (.venv) and whispercpp ===" -ForegroundColor Cyan
 if (Test-Path ".venv") {
     Remove-Item -Recurse -Force ".venv"
     Write-Host "Removed .venv" -ForegroundColor Green
+}
+if (Test-Path "whispercpp") {
+    Get-Process -Name "whisper-server*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force "whispercpp"
+    Write-Host "Removed whispercpp" -ForegroundColor Green
 }
 
 Write-Host ""

@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter — Linux (Ubuntu & Fedora) Quick Start Script
+# Invisible Interpreter — macOS Quick Start Script
 # ==============================================================================
-# Run from inside the repository:
-#   bash start_linux.sh
+# Run from the repository root:
+#   bash scripts/start_mac.sh
 # ==============================================================================
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/Applications/Ollama.app/Contents/Resources:$HOME/Applications/Ollama.app/Contents/Resources:$PATH"
 
 if [ ! -d ".venv" ]; then
-    echo "Error: .venv not found. Please run setup_ubuntu.sh or setup_fedora.sh first."
+    echo "Error: .venv not found. Please run scripts/setup_mac.sh first."
     exit 1
 fi
 

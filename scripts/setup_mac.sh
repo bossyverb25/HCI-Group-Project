@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter (Prototype v1) — macOS Setup & Runner
+# Invisible Interpreter — macOS Setup & Runner
 # ==============================================================================
-# Run this script directly from inside the cloned GitHub repository:
-#   bash setup_mac.sh
+# Run from the repository root:
+#   bash scripts/setup_mac.sh
 # ==============================================================================
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
 
-OLLAMA_MODEL="${OLLAMA_MODEL:-llama3.2:3b}"
+OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:7b}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/Applications/Ollama.app/Contents/Resources:$PATH"
 
 echo "=== [1/4] Checking Python (3.11 / 3.12 / 3.13) on macOS ==="

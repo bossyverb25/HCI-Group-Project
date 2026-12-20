@@ -43,6 +43,7 @@ hci_logger = HCILogger()
 async def lifespan(app: FastAPI):
     asyncio.create_task(whisper_engine.ensure_loaded())
     yield
+    await whisper_engine.close()
     await suggestion_engine.close()
 
 
@@ -110,9 +111,38 @@ async def websocket_endpoint(ws: WebSocket) -> None:
         except Exception as exc:
             logger.debug("WebSocket send skipped: %s", exc)
 
+    async def handle_auto_trigger(reason: str, state: TranscriptState) -> None:
+        """
+        Called when RollingAudioSession detects either:
+          - reason == 'voice_command' ("Interpreter" wake phrase)
+          - reason == 'hesitation' (Auto hesitation pause detected)
+        """
+        try:
+            if reason == "voice_command":
+                await ws.send_json(
+                    {
+                        "type": "transcript_update",
+                        "last_snippet": state.last_snippet,
+                        "full_text": state.full_text,
+                        "confidence": state.word_confidence,
+                        "engine": state.engine,
+                    }
+                )
+            result = await judgment.trigger_im_stuck(
+                count=judgment.suggestion_count,
+                detail_words=judgment.detail_words,
+                language=judgment.language,
+                fallback_context=state.full_text,
+                trigger_source=reason,
+            )
+            await ws.send_json({"type": "im_stuck_result", "auto_reason": reason, **result})
+        except Exception as exc:
+            logger.debug("WebSocket auto_trigger skipped: %s", exc)
+
     audio_session = RollingAudioSession(
         whisper_engine=whisper_engine,
         on_transcript_update=handle_transcript_update,
+        on_auto_trigger=handle_auto_trigger,
     )
     audio_session.start()
 
@@ -139,19 +169,50 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 if msg_type == "im_stuck":
                     count = data.get("count", judgment.suggestion_count)
                     detail_words = data.get("detail_words", judgment.detail_words)
+                    language = data.get("language", judgment.language)
                     context_override = data.get("context", "")
                     result = await judgment.trigger_im_stuck(
-                        count=count, detail_words=detail_words, fallback_context=context_override
+                        count=count,
+                        detail_words=detail_words,
+                        language=language,
+                        fallback_context=context_override,
                     )
                     await ws.send_json({"type": "im_stuck_result", **result})
 
                 elif msg_type == "update_settings":
                     count = data.get("count")
                     detail_words = data.get("detail_words")
+                    language = data.get("language")
+                    tts_enabled = data.get("tts_enabled")
+                    auto_mode = data.get("auto_mode")
+                    hesitation_seconds = data.get("hesitation_seconds")
+                    if language:
+                        audio_session.set_language(language)
+                    audio_session.set_auto_settings(
+                        auto_mode=auto_mode,
+                        hesitation_seconds=hesitation_seconds,
+                    )
                     await judgment.update_settings(
                         count=count,
                         detail_words=detail_words,
+                        language=language,
+                        tts_enabled=tts_enabled,
+                        auto_mode=auto_mode,
+                        hesitation_seconds=hesitation_seconds,
                         current_context=audio_session.state.full_text,
+                    )
+
+                elif msg_type == "tts_spoken":
+                    spoken_text = data.get("text", "")
+                    source = data.get("source", "auto")
+                    hci_logger.log_event(
+                        session_id=judgment.session_id,
+                        event_type=f"tts_spoken_{source}",
+                        num_suggestions=judgment.suggestion_count,
+                        detail_words=judgment.detail_words,
+                        context_snippet=audio_session.state.last_snippet,
+                        suggestions_shown=[spoken_text] if spoken_text else [],
+                        provider="web-speech-tts",
                     )
 
                 elif msg_type == "listening_toggled":

@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter (Prototype v1) — Fedora Linux Setup & Runner
+# Invisible Interpreter — Fedora Linux Setup & Runner
 # ==============================================================================
-# Run this script directly from inside the cloned GitHub repository:
-#   bash setup_fedora.sh
+# Run from the repository root:
+#   bash scripts/setup_fedora.sh
 # ==============================================================================
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
-OLLAMA_MODEL="${OLLAMA_MODEL:-llama3.2:3b}"
+OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:7b}"
 export PATH="$HOME/.local/bin:$PATH"
 
 echo "=== [1/4] Checking Python (3.11 / 3.12 / 3.13) on Fedora ==="
-# Fedora 41+ may ship Python 3.13/3.14; prefer python3.12 or python3.11 if available for faster-whisper wheels
 PYTHON_BIN=""
 for candidate in python3.12 python3.11 python3.13 python3; do
     if command -v "$candidate" &>/dev/null; then
@@ -34,6 +33,14 @@ if [ -z "$PYTHON_BIN" ]; then
 fi
 
 echo "Using Python interpreter: $PYTHON_BIN ($($PYTHON_BIN --version))"
+
+if [ -d ".venv" ]; then
+    VENV_VER=$(.venv/bin/python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2>/dev/null || true)
+    if [ "$VENV_VER" = "3.14" ]; then
+        echo "Removing existing Python 3.14 .venv and rebuilding with $PYTHON_BIN..."
+        rm -rf .venv
+    fi
+fi
 
 if [ ! -d ".venv" ]; then
     echo "Creating Python virtual environment (.venv)..."
@@ -71,5 +78,5 @@ echo "Ensuring model '$OLLAMA_MODEL' is downloaded..."
 ollama pull "$OLLAMA_MODEL"
 
 echo ""
-echo "=== [4/4] Launching The Invisible Interpreter on http://localhost:8000 ==="
+echo "=== [4/4] Launching Invisible Interpreter on http://localhost:8000 ==="
 python app.py
