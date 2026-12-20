@@ -38,6 +38,7 @@ if (Test-Path ".venv") {
     Write-Host "Removed .venv" -ForegroundColor Green
 }
 if (Test-Path "whispercpp") {
+    Get-Process -Name "whisper-server*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force "whispercpp"
     Write-Host "Removed whispercpp" -ForegroundColor Green
 }

@@ -15,16 +15,37 @@ OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:7b}"
 export PATH="$HOME/.local/bin:$PATH"
 
 echo "=== [1/4] Checking Python 3 environment ==="
-if ! command -v python3 &>/dev/null; then
-    echo "Error: python3 is not installed."
+PYTHON_BIN=""
+for candidate in python3.12 python3.11 python3.13 python3; do
+    if command -v "$candidate" &>/dev/null; then
+        PY_VER=$("$candidate" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2>/dev/null || true)
+        if [ "$PY_VER" != "3.14" ]; then
+            PYTHON_BIN="$candidate"
+            break
+        fi
+    fi
+done
+
+if [ -z "$PYTHON_BIN" ]; then
+    echo "Error: Compatible Python 3 (3.10–3.13) is not installed."
     exit 1
+fi
+
+echo "Using Python interpreter: $PYTHON_BIN ($($PYTHON_BIN --version))"
+
+if [ -d ".venv" ]; then
+    VENV_VER=$(.venv/bin/python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2>/dev/null || true)
+    if [ "$VENV_VER" = "3.14" ]; then
+        echo "Removing existing Python 3.14 .venv and rebuilding with $PYTHON_BIN..."
+        rm -rf .venv
+    fi
 fi
 
 if [ ! -d ".venv" ]; then
     echo "Creating Python virtual environment (.venv)..."
-    if ! python3 -m venv .venv 2>/dev/null; then
+    if ! "$PYTHON_BIN" -m venv .venv 2>/dev/null; then
         echo "python3-venv missing; creating virtualenv without pip and bootstrapping..."
-        python3 -m venv --without-pip .venv
+        "$PYTHON_BIN" -m venv --without-pip .venv
         source .venv/bin/activate
         curl -fsSL https://bootstrap.pypa.io/get-pip.py | python3
     fi

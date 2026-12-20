@@ -34,6 +34,14 @@ fi
 
 echo "Using Python interpreter: $PYTHON_BIN ($($PYTHON_BIN --version))"
 
+if [ -d ".venv" ]; then
+    VENV_VER=$(.venv/bin/python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2>/dev/null || true)
+    if [ "$VENV_VER" = "3.14" ]; then
+        echo "Removing existing Python 3.14 .venv and rebuilding with $PYTHON_BIN..."
+        rm -rf .venv
+    fi
+fi
+
 if [ ! -d ".venv" ]; then
     echo "Creating Python virtual environment (.venv)..."
     "$PYTHON_BIN" -m venv .venv

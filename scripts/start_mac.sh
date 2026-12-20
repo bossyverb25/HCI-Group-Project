@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter â€” macOS Quick Start Script
+# Invisible Interpreter — macOS Quick Start Script
 # ==============================================================================
-# Run from inside the repository:
-#   bash start_mac.sh
+# Run from the repository root:
+#   bash scripts/start_mac.sh
 # ==============================================================================
 
 set -e
@@ -13,7 +13,7 @@ cd "$SCRIPT_DIR"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/Applications/Ollama.app/Contents/Resources:$HOME/Applications/Ollama.app/Contents/Resources:$PATH"
 
 if [ ! -d ".venv" ]; then
-    echo "Error: .venv not found. Please run setup_mac.sh first."
+    echo "Error: .venv not found. Please run scripts/setup_mac.sh first."
     exit 1
 fi
 

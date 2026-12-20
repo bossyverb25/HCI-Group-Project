@@ -34,6 +34,7 @@ if [ -d ".venv" ]; then
     echo "Removed .venv"
 fi
 if [ -d "whispercpp" ]; then
+    pkill -f "whisper-server" 2>/dev/null || true
     rm -rf whispercpp
     echo "Removed whispercpp"
 fi

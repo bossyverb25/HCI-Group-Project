@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# The Invisible Interpreter (Prototype v1) â€” macOS Setup & Runner
+# Invisible Interpreter — macOS Setup & Runner
 # ==============================================================================
-# Run this script directly from inside the cloned GitHub repository:
-#   bash setup_mac.sh
+# Run from the repository root:
+#   bash scripts/setup_mac.sh
 # ==============================================================================
 
 set -e
@@ -11,7 +11,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
 
-OLLAMA_MODEL="${OLLAMA_MODEL:-llama3.2:3b}"
+OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:7b}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/Applications/Ollama.app/Contents/Resources:$PATH"
 
 echo "=== [1/4] Checking Python (3.11 / 3.12 / 3.13) on macOS ==="
@@ -29,12 +29,12 @@ done
 
 if [ -z "$PYTHON_BIN" ]; then
     if command -v brew &>/dev/null; then
-        echo "Compatible Python (3.10â€“3.13) not found. Installing python@3.12 via Homebrew..."
+        echo "Compatible Python (3.10–3.13) not found. Installing python@3.12 via Homebrew..."
         brew install python@3.12
         export PATH="$(brew --prefix python@3.12)/bin:$PATH"
         PYTHON_BIN="python3.12"
     else
-        echo "Error: Compatible Python 3 (3.10â€“3.13) is not installed and Homebrew was not found."
+        echo "Error: Compatible Python 3 (3.10–3.13) is not installed and Homebrew was not found."
         echo "Please install Homebrew (https://brew.sh) or Python 3.12 (https://www.python.org/downloads/macos/) and re-run this script."
         exit 1
     fi
